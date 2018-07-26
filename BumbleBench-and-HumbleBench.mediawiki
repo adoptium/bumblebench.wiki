@@ -6,13 +6,19 @@ The name "BumbleBench" derives from the manner in which the tool varies the iter
 
 === The 30-second introduction ===
 
-:;What: BumbleBench is a JAR file containing two classes (MicroBench and MiniBench) that you can extend to implement your microbenchmark by writing its inner loop.  BumbleBench automatically adjusts the iteration count of your loop to measure how many iterations can complete within a given target duration.
-:;When: BumbleBench is appropriate any time you have a workload you would like to run many times repeatedly in order to gauge its speed.
-:;Where: BumbleBench is on [https://github.com/AdoptOpenJDK/bumblebench GitHub]. 
-:;Why: The priority for BumbleBench is ease of use.  The intent is that you can read this Quick Start guide in five minutes, and then write a microbenchmark, and it will behave the way you want.
-:;How to write tests: Write a benchmark class that extends <code>MicroBench</code> or <code>MiniBench</code>, add it to the jar file, and run <code>java -jar BumbleBench.jar </code>''[Benchmark name]''.  Additional options can be set using the java <code>-D</code> option, or by providing a .properties file alongside your benchmark class.
-:;How to build your jar: you can build a jar from source in RTC client. Use it's build.xml to run an ant build.
-:;Who: Message testing slack channel if you need help.
+'''What:''' BumbleBench is a JAR file containing two classes (MicroBench and MiniBench) that you can extend to implement your microbenchmark by writing its inner loop.  BumbleBench automatically adjusts the iteration count of your loop to measure how many iterations can complete within a given target duration.
+
+'''When:''' BumbleBench is appropriate any time you have a workload you would like to run many times repeatedly in order to gauge its speed.
+
+'''Where:''' BumbleBench is on [https://github.com/AdoptOpenJDK/bumblebench GitHub]. 
+
+'''Why:''' The priority for BumbleBench is ease of use.  The intent is that you can read this Quick Start guide in five minutes, and then write a microbenchmark, and it will behave the way you want.
+
+'''How to write tests:''' Write a benchmark class that extends <code>MicroBench</code> or <code>MiniBench</code>, add it to the jar file, and run <code>java -jar BumbleBench.jar </code>''[Benchmark name]''.  Additional options can be set using the java <code>-D</code> option, or by providing a .properties file alongside your benchmark class.
+
+'''How to build your jar:''' you can build a jar from source in RTC client. Use it's build.xml to run an ant build.
+
+'''Who:''' Message [https://adoptopenjdk.slack.com/messages/C5219G28G #testing slack channel] if you need help.
 
 === Running a benchmark ===
 
@@ -65,9 +71,11 @@ BumbleBench offers a way to run multiple copies of the same benchmark in multipl
 The basic technique uses <code>-DBumbleBench.parallelInstances=''N''</code>.  This causes BumbleBench to create ''N'' instances of your benchmark class, and then run them in ''N'' threads.  Each instance of your benchmark is controlled using a pair of <code>BlockingQueue</code>s to communicate target and result scores for each batch to an instance of <code>ParallelBench</code>, which manages the threads and aggregates the results.
 
 There are three different settings for the <code>aggregationStyle</code> option that controls how the benchmark score is computed:
-;AVERAGE:The score is the arithmetic mean all scores achieved by the threads.  This is the default.  If the benchmark scales perfectly, then you should get the same score with <code>parallelInstances</code> as without it.
-;SUM:The score is the total of all scores achieved by the threads.
-;MIN:The score is the lowest score achieved by any of the benchmark threads.  This is effectively the score achieved by the longest-running thread.
+'''AVERAGE:''' The score is the arithmetic mean all scores achieved by the threads.  This is the default.  If the benchmark scales perfectly, then you should get the same score with <code>parallelInstances</code> as without it.
+
+'''SUM:''' The score is the total of all scores achieved by the threads.
+
+'''MIN:''' The score is the lowest score achieved by any of the benchmark threads.  This is effectively the score achieved by the longest-running thread.
 
 ===== Class-per-instance runs =====
 
@@ -266,13 +274,19 @@ The output of a run looks like this:
       uncertainty:   0.5%
 
 There's one line per ''batch'' (literally a call to <code>doBatch</code>).  The columns are:
-;Target: The number of iterations requested for this batch
-;Est: The actual estimated throughput achieved, based on the actual number of iterations performed and the actual duration
-;Uncert%: The current ''uncertainty'', or difference between lowball and highball estimates
-;MaxPeak: The largest successful numIterations value ever recorded
-;Peak: The largest successful numIterations value in the current run, where a "run" ends at an unsuccessful lowball batch
-;Peak%: The "Peak" in log points to help with mental math
-;%paused: The fraction of the run where the timer was paused.  If the timer was never paused, this will be blank.
+'''Target:''' The number of iterations requested for this batch
+
+'''Est:''' The actual estimated throughput achieved, based on the actual number of iterations performed and the actual duration
+
+'''Uncert%:''' The current ''uncertainty'', or difference between lowball and highball estimates
+
+'''MaxPeak:''' The largest successful numIterations value ever recorded
+
+'''Peak:''' The largest successful numIterations value in the current run, where a "run" ends at an unsuccessful lowball batch
+
+'''Peak%:''' The "Peak" in log points to help with mental math
+
+'''%paused:''' The fraction of the run where the timer was paused.  If the timer was never paused, this will be blank.
 
 In practical terms:
 *"Target" isn't terribly useful under normal circumstances.
@@ -282,14 +296,28 @@ In practical terms:
 *"Peak" is like "MaxPeak", but if performance suffers a drop during the run, "Peak" will reflect that while "MaxPeak" will ignore it.
 
 In addition, there are a number of symbols on the left-hand side:
-;<:failure: the doBatch call finished after the target duration had elapsed
-;>:success: the doBatch call finished before the target duration had elapsed
-;!:the result was surprising (a lowball run failed, or a highball run succeeded)
-;?:the workload has declined to provide throughput estimates, opting to give just "pass" and "fail" results
+
+'''<:'''
+
+failure: the doBatch call finished after the target duration had elapsed
+
+'''>:'''
+
+success: the doBatch call finished before the target duration had elapsed
+
+'''!:''' 
+
+the result was surprising (a lowball run failed, or a highball run succeeded)
+
+'''?:''' 
+
+the workload has declined to provide throughput estimates, opting to give just "pass" and "fail" results
 
 There are two additional lines that indicate different "phases" of BumbleBench:
-;-- ballpark --:At this point, BumbleBench has some confidence the score is near its eventual final value.  It could be wrong, of course, so it runs the benchmark for some additional time to make sure the score is stable.
-;-- finale --:At this point, BumbleBench is ready to finish up.  However, if the current score has regressed from a prior max-peak value, then the benchmark may actually be unable to sustain the measured max-peak score.  To avoid egregiously temporary max-peak scores, BumbleBench reduces the max-peak score to the current peak score, and runs for a small amount of additional time to allow the score to regain its prior max-peak if it can.
+
+'''-- ballpark --:''' At this point, BumbleBench has some confidence the score is near its eventual final value.  It could be wrong, of course, so it runs the benchmark for some additional time to make sure the score is stable.
+
+'''-- finale --:''' At this point, BumbleBench is ready to finish up.  However, if the current score has regressed from a prior max-peak value, then the benchmark may actually be unable to sustain the measured max-peak score.  To avoid egregiously temporary max-peak scores, BumbleBench reduces the max-peak score to the current peak score, and runs for a small amount of additional time to allow the score to regain its prior max-peak if it can.
 
 Some Design Highlights
 #Configuration is all through -D property settings, instead of command line arguments, allowing the use of static final fields (which are readily optimized) that can be altered without recompiling the program.  Try -DBumbleBench.listOptions to see all the options available.
